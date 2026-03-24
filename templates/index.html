@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="row g-4">
+    <div class="col-12 col-xl-8">
+      <div class="card dt-card">
+        <div class="card-header d-flex align-items-center justify-content-between">
+          <div>
+            <h5 class="mb-0">Cases</h5>
+            <div class="text-secondary small">Local analysis history</div>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/cases/new">Analyze document</a>
+        </div>
+
+        <div class="card-body p-0">
+          {% if cases %}
+            <div class="table-responsive">
+              <table class="table table-dark table-hover mb-0 align-middle">
+                <thead>
+                  <tr>
+                    <th class="px-3">Case</th>
+                    <th>Created</th>
+                    <th>Status</th>
+                    <th>File</th>
+                    <th>Type</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for c in cases %}
+                    {% set s = c.status or "complete" %}
+                    <tr>
+                      <td class="px-3">
+                        <a class="link-light text-decoration-none fw-semibold" href="/cases/{{ c.id }}">{{ c.label }}</a>
+                        <div class="text-secondary small">#{{ c.id }}</div>
+                      </td>
+                      <td class="text-secondary small">
+                        {{ c.created_at.strftime("%Y-%m-%d %H:%M:%S") if c.created_at else "" }}
+                      </td>
+                      <td>
+                        {% if s == "complete" %}
+                          <span class="badge text-bg-success">Complete</span>
+                        {% elif s == "partial" %}
+                          <span class="badge text-bg-warning text-dark">Partial</span>
+                        {% elif s == "unsupported" %}
+                          <span class="badge text-bg-secondary">Unsupported</span>
+                        {% else %}
+                          <span class="badge text-bg-secondary">{{ s }}</span>
+                        {% endif %}
+                      </td>
+                      <td class="text-secondary small text-truncate" style="max-width: 320px">{{ c.original_filename }}</td>
+                      <td class="text-secondary small">{{ c.detected_type or "—" }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="p-4 text-secondary">No cases yet. Create a case to start analysis.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-xl-4">
+      <div class="card dt-card">
+        <div class="card-header">
+          <h5 class="mb-0">Demo mode</h5>
+          <div class="text-secondary small">Create cases from local sample data</div>
+        </div>
+        <div class="card-body">
+          {% for s in samples %}
+            <div class="d-flex align-items-start justify-content-between gap-3 dt-sample-row">
+              <div>
+                <div class="fw-semibold">{{ s.title }}</div>
+                <div class="text-secondary small">{{ s.description }}</div>
+                <div class="text-secondary small">File: {{ s.filename }}</div>
+              </div>
+              <div class="text-nowrap">
+                <a class="btn btn-sm btn-outline-info" href="/demo/analyze/{{ s.key }}">Analyze</a>
+              </div>
+            </div>
+            {% if not loop.last %}
+              <hr class="dt-hr" />
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="card dt-card mt-4">
+        <div class="card-header">
+          <h6 class="mb-0">About indicators</h6>
+        </div>
+        <div class="card-body">
+          <div class="text-secondary small">
+            DocuTrace produces heuristic indicators to help guide review. Indicators are not proof of tampering.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

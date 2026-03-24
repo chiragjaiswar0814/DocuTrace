@@ -1,0 +1,82 @@
+:root {
+  --dt-bg: #0b0f14;
+  --dt-panel: #0f172a;
+  --dt-panel-2: #111827;
+  --dt-border: #223047;
+  --dt-muted: #93a4b8;
+  --dt-text: #e5e7eb;
+}
+
+.dt-body {
+  background: radial-gradient(1200px 600px at 25% -10%, rgba(96, 165, 250, 0.18), transparent 60%),
+    radial-gradient(900px 520px at 90% 0%, rgba(34, 197, 94, 0.10), transparent 55%),
+    var(--dt-bg);
+  color: var(--dt-text);
+  min-height: 100vh;
+}
+
+.dt-container {
+  max-width: 1320px;
+}
+
+.dt-navbar {
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(10px);
+}
+
+.dt-card {
+  background: linear-gradient(180deg, rgba(17, 24, 39, 0.95), rgba(17, 24, 39, 0.78));
+  border: 1px solid var(--dt-border);
+  border-radius: 14px;
+}
+
+.dt-hr {
+  border-color: rgba(34, 48, 71, 0.8);
+}
+
+.dt-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.dt-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+  font-size: 12px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(34, 48, 71, 0.8);
+  border-radius: 12px;
+  padding: 12px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 520px;
+  overflow: auto;
+}
+
+.dt-pre {
+  background: rgba(0, 0, 0, 0.18);
+  border: 1px solid rgba(34, 48, 71, 0.8);
+  border-radius: 12px;
+  padding: 12px;
+  white-space: pre-wrap;
+}
+
+.dt-kv-table td {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.dt-alert {
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  background: rgba(239, 68, 68, 0.10);
+}
+
+.dt-sample-row {
+  padding: 8px 0;
+}
+
+.table {
+  --bs-table-bg: transparent;
+}

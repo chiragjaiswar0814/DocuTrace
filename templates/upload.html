@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-9 col-xl-7">
+      <div class="card dt-card">
+        <div class="card-header">
+          <h5 class="mb-0">New analysis case</h5>
+          <div class="text-secondary small">Upload a document and capture forensic indicators locally.</div>
+        </div>
+
+        <div class="card-body">
+          {% if error %}
+            <div class="alert alert-danger dt-alert" role="alert">{{ error }}</div>
+          {% endif %}
+
+          <form method="post" enctype="multipart/form-data" class="vstack gap-3">
+            <div>
+              <label class="form-label">Case label</label>
+              <input class="form-control" name="label" maxlength="200" required placeholder="e.g., Contract - Vendor A" />
+            </div>
+
+            <div>
+              <label class="form-label">Analyst notes (optional)</label>
+              <textarea class="form-control" name="analyst_notes" rows="3" placeholder="Context, chain-of-custody notes, or hypotheses"></textarea>
+            </div>
+
+            <div>
+              <label class="form-label">Document file</label>
+              <input class="form-control" type="file" name="file" required />
+              <div class="form-text text-secondary">Supported: PDF, DOCX, PNG, JPG/JPEG, TIFF.</div>
+            </div>
+
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" value="true" id="enable_ocr" name="enable_ocr" />
+              <label class="form-check-label" for="enable_ocr">Enable OCR for scanned images (optional)</label>
+              <div class="text-secondary small mt-1">OCR status: {{ ocr_status.reason }}</div>
+            </div>
+
+            <div class="d-flex gap-2">
+              <button class="btn btn-primary" type="submit">Analyze</button>
+              <a class="btn btn-outline-light" href="/">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

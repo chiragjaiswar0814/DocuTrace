@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DocuTrace Report - Case #{{ case.id }}</title>
+    <style>
+      :root {
+        --bg: #0b0f14;
+        --panel: #111827;
+        --muted: #9ca3af;
+        --text: #e5e7eb;
+        --border: #243044;
+        --accent: #60a5fa;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica,
+          Arial, "Apple Color Emoji", "Segoe UI Emoji";
+        line-height: 1.35;
+      }
+
+      .container {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 28px 22px;
+      }
+
+      .header {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        align-items: flex-start;
+        padding: 18px;
+        background: linear-gradient(180deg, rgba(17, 24, 39, 1), rgba(17, 24, 39, 0.6));
+        border: 1px solid var(--border);
+        border-radius: 12px;
+      }
+
+      .h-title {
+        font-size: 20px;
+        font-weight: 700;
+        margin: 0;
+      }
+
+      .h-sub {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 4px;
+      }
+
+      .pill {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        color: var(--text);
+        font-size: 12px;
+        background: rgba(96, 165, 250, 0.12);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-top: 16px;
+      }
+
+      .card {
+        border: 1px solid var(--border);
+        background: var(--panel);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+
+      .card .card-h {
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--border);
+        font-weight: 700;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .card .card-h span {
+        color: var(--muted);
+        font-weight: 500;
+        font-size: 12px;
+      }
+
+      .card .card-b {
+        padding: 14px 16px;
+      }
+
+      .kv {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+
+      .kv td {
+        padding: 8px 0;
+        border-bottom: 1px solid rgba(36, 48, 68, 0.6);
+        vertical-align: top;
+      }
+
+      .kv td.k {
+        width: 220px;
+        color: var(--muted);
+        padding-right: 16px;
+      }
+
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+          "Courier New", monospace;
+        font-size: 12px;
+        word-break: break-all;
+      }
+
+      .note {
+        margin-top: 14px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .ind {
+        padding: 10px 12px;
+        border: 1px solid rgba(36, 48, 68, 0.8);
+        border-radius: 10px;
+        background: rgba(0, 0, 0, 0.18);
+        margin-bottom: 10px;
+      }
+
+      .ind .t {
+        font-weight: 700;
+        margin-bottom: 4px;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 11px;
+        border: 1px solid var(--border);
+      }
+
+      .badge.high {
+        background: rgba(239, 68, 68, 0.18);
+        color: #fecaca;
+      }
+
+      .badge.medium {
+        background: rgba(245, 158, 11, 0.18);
+        color: #fde68a;
+      }
+
+      .badge.low {
+        background: rgba(59, 130, 246, 0.18);
+        color: #bfdbfe;
+      }
+
+      pre {
+        white-space: pre-wrap;
+        word-break: break-word;
+        background: rgba(0, 0, 0, 0.25);
+        border: 1px solid rgba(36, 48, 68, 0.8);
+        border-radius: 12px;
+        padding: 12px;
+        font-size: 12px;
+      }
+
+      @media print {
+        :root {
+          --bg: #ffffff;
+          --panel: #ffffff;
+          --muted: #4b5563;
+          --text: #111827;
+          --border: #d1d5db;
+        }
+
+        body {
+          background: #ffffff;
+          color: #111827;
+        }
+
+        .container {
+          padding: 0;
+        }
+
+        .card,
+        .header {
+          border: 1px solid #d1d5db;
+          box-shadow: none;
+        }
+
+        a {
+          color: #111827;
+          text-decoration: none;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    {% set analysis = analysis or {} %}
+    {% set detected = analysis.get('detected', {}) %}
+    {% set meta = analysis.get('metadata', {}) %}
+    {% set char = analysis.get('characteristics', {}) %}
+    {% set ocr = analysis.get('ocr', {}) %}
+
+    <div class="container">
+      <div class="header">
+        <div>
+          <h1 class="h-title">DocuTrace Analysis Report</h1>
+          <div class="h-sub">Case #{{ case.id }} · Generated {{ generated_at.strftime('%Y-%m-%d %H:%M:%S') }} UTC</div>
+          <div class="h-sub">Indicators are heuristic signals for review and are not proof of tampering.</div>
+        </div>
+        <div class="pill">Status: {{ case.status }}</div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div class="card-h">Case details <span>Context</span></div>
+          <div class="card-b">
+            <table class="kv">
+              <tr><td class="k">Label</td><td>{{ case.label }}</td></tr>
+              <tr><td class="k">Created</td><td>{{ case.created_at.strftime('%Y-%m-%d %H:%M:%S') if case.created_at else '—' }}</td></tr>
+              <tr><td class="k">Analyzed</td><td>{{ case.analyzed_at.strftime('%Y-%m-%d %H:%M:%S') if case.analyzed_at else '—' }}</td></tr>
+              <tr><td class="k">Analyst notes</td><td>{{ case.analyst_notes or '—' }}</td></tr>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h">File fingerprint <span>Identity</span></div>
+          <div class="card-b">
+            <table class="kv">
+              <tr><td class="k">Original filename</td><td>{{ case.original_filename }}</td></tr>
+              <tr><td class="k">Size</td><td>{{ human_bytes(case.file_size) }}</td></tr>
+              <tr><td class="k">Extension</td><td>{{ case.extension or '—' }}</td></tr>
+              <tr><td class="k">Detected type</td><td>{{ case.detected_type or detected.get('type') or '—' }}</td></tr>
+              <tr><td class="k">Detected MIME</td><td>{{ case.detected_mime or detected.get('mime') or '—' }}</td></tr>
+              <tr><td class="k">Signature</td><td class="mono">{{ case.signature_hex or detected.get('signature_hex') or '—' }}</td></tr>
+              <tr><td class="k">MD5</td><td class="mono">{{ case.md5 }}</td></tr>
+              <tr><td class="k">SHA-256</td><td class="mono">{{ case.sha256 }}</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div class="card-h">Metadata summary <span>Embedded properties</span></div>
+          <div class="card-b">
+            {% if meta %}
+              <table class="kv">
+                {% for k, v in meta.items() %}
+                  {% if k != 'exif' %}
+                    <tr><td class="k">{{ k }}</td><td>{{ v or '—' }}</td></tr>
+                  {% endif %}
+                {% endfor %}
+              </table>
+
+              {% if meta.get('exif') %}
+                <div class="note">EXIF:</div>
+                <pre class="mono">{{ meta.get('exif') }}</pre>
+              {% endif %}
+            {% else %}
+              <div class="note">No metadata extracted.</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h">Characteristics <span>Document structure</span></div>
+          <div class="card-b">
+            {% if char %}
+              <table class="kv">
+                {% for k, v in char.items() %}
+                  <tr><td class="k">{{ k }}</td><td>{{ v if v is not none else '—' }}</td></tr>
+                {% endfor %}
+              </table>
+            {% else %}
+              <div class="note">No characteristics extracted.</div>
+            {% endif %}
+
+            <div class="note">OCR: {% if ocr.get('enabled') %}enabled{% else %}disabled{% endif %} · {{ ocr.get('status') or '—' }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div class="card-h">Forensic indicators <span>Heuristics</span></div>
+          <div class="card-b">
+            {% if indicators %}
+              {% for ind in indicators %}
+                {% set sev = ind.get('severity', 'low') %}
+                <div class="ind">
+                  <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;">
+                    <div class="t">{{ ind.get('title') }}</div>
+                    <div class="badge {{ sev }}">{{ sev|capitalize }}</div>
+                  </div>
+                  <div class="note">{{ ind.get('description') }}</div>
+                  <div class="note">Category: {{ ind.get('category') }}</div>
+                </div>
+              {% endfor %}
+            {% else %}
+              <div class="note">No indicators were produced.</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h">Analysis errors <span>Extraction issues</span></div>
+          <div class="card-b">
+            {% if errors %}
+              {% for e in errors %}
+                <div class="ind">
+                  <div class="t">{{ e.get('stage') }}</div>
+                  <div class="note">{{ e.get('message') }}</div>
+                </div>
+              {% endfor %}
+            {% else %}
+              <div class="note">No analysis errors recorded.</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="card-h">Extracted text <span>Content preview</span></div>
+        <div class="card-b">
+          {% if extracted_text %}
+            <pre class="mono">{{ extracted_text }}</pre>
+          {% else %}
+            <div class="note">No extractable text was produced for this document.</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="note" style="margin-top:14px;">
+        This report was generated locally. No external APIs or cloud services were used.
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+
+{% block content %}
+  {% set analysis = case.analysis or {} %}
+  {% set detected = analysis.get("detected", {}) %}
+  {% set meta = analysis.get("metadata", {}) %}
+  {% set char = analysis.get("characteristics", {}) %}
+  {% set ocr = analysis.get("ocr", {}) %}
+
+  <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
+    <div>
+      <h3 class="mb-1">{{ case.label }}</h3>
+      <div class="text-secondary small">
+        Case #{{ case.id }}
+        {% if case.created_at %}
+          · Created {{ case.created_at.strftime("%Y-%m-%d %H:%M:%S") }}
+        {% endif %}
+        {% if case.analyzed_at %}
+          · Analyzed {{ case.analyzed_at.strftime("%Y-%m-%d %H:%M:%S") }}
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-outline-light" href="/cases/{{ case.id }}/download">Download original</a>
+      <a class="btn btn-primary" href="/cases/{{ case.id }}/report" target="_blank" rel="noopener">Open report</a>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-12 col-xl-7">
+      <div class="card dt-card">
+        <div class="card-header d-flex align-items-center justify-content-between">
+          <div>
+            <h5 class="mb-0">File fingerprint</h5>
+            <div class="text-secondary small">Hashing, signature, and type detection</div>
+          </div>
+          <div>
+            {% set s = case.status or "complete" %}
+            {% if s == "complete" %}
+              <span class="badge text-bg-success">Complete</span>
+            {% elif s == "partial" %}
+              <span class="badge text-bg-warning text-dark">Partial</span>
+            {% elif s == "unsupported" %}
+              <span class="badge text-bg-secondary">Unsupported</span>
+            {% else %}
+              <span class="badge text-bg-secondary">{{ s }}</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-12">
+              <div class="text-secondary small">Original filename</div>
+              <div class="fw-semibold">{{ case.original_filename }}</div>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <div class="text-secondary small">Size</div>
+              <div class="fw-semibold">{{ case.file_size | human_bytes }}</div>
+            </div>
+            <div class="col-12 col-md-6">
+              <div class="text-secondary small">Extension</div>
+              <div class="fw-semibold">{{ case.extension or "—" }}</div>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <div class="text-secondary small">Detected type</div>
+              <div class="fw-semibold">{{ case.detected_type or detected.get("type") or "—" }}</div>
+            </div>
+            <div class="col-12 col-md-6">
+              <div class="text-secondary small">Detected MIME</div>
+              <div class="fw-semibold">{{ case.detected_mime or detected.get("mime") or "—" }}</div>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <div class="text-secondary small">Detected extension</div>
+              <div class="fw-semibold">{{ case.detected_extension or detected.get("extension") or "—" }}</div>
+            </div>
+
+            <div class="col-12">
+              <div class="text-secondary small">File signature</div>
+              <div class="dt-mono">{{ case.signature_hex or detected.get("signature_hex") or "—" }}</div>
+            </div>
+
+            <div class="col-12">
+              <div class="text-secondary small">MD5</div>
+              <div class="dt-mono">{{ case.md5 }}</div>
+            </div>
+
+            <div class="col-12">
+              <div class="text-secondary small">SHA-256</div>
+              <div class="dt-mono">{{ case.sha256 }}</div>
+            </div>
+
+            {% if case.analyst_notes %}
+              <div class="col-12">
+                <div class="text-secondary small">Analyst notes</div>
+                <div class="dt-pre">{{ case.analyst_notes }}</div>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="card dt-card mt-4">
+        <div class="card-header">
+          <h5 class="mb-0">Extracted text</h5>
+          <div class="text-secondary small">Text extraction and OCR output (when available)</div>
+        </div>
+        <div class="card-body">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <div class="text-secondary small">
+              OCR: {% if ocr.get("enabled") %}enabled{% else %}disabled{% endif %}
+              · Status: {{ ocr.get("status") or "—" }}
+            </div>
+            <button class="btn btn-sm btn-outline-info" type="button" data-copy-target="#dt_extracted_text">Copy</button>
+          </div>
+
+          {% if case.extracted_text %}
+            <pre id="dt_extracted_text" class="dt-code">{{ case.extracted_text }}</pre>
+          {% else %}
+            <div id="dt_extracted_text" class="text-secondary">No extractable text was produced for this document.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-xl-5">
+      <div class="card dt-card">
+        <div class="card-header">
+          <h5 class="mb-0">Forensic indicators</h5>
+          <div class="text-secondary small">Heuristic flags for review (not proof of tampering)</div>
+        </div>
+        <div class="card-body">
+          {% if case.indicators %}
+            <div class="vstack gap-3">
+              {% for ind in case.indicators %}
+                {% set sev = ind.get("severity", "low") %}
+                <div>
+                  <div class="d-flex align-items-center justify-content-between gap-2">
+                    <div class="fw-semibold">{{ ind.get("title") }}</div>
+                    {% if sev == "high" %}
+                      <span class="badge text-bg-danger">High</span>
+                    {% elif sev == "medium" %}
+                      <span class="badge text-bg-warning text-dark">Medium</span>
+                    {% else %}
+                      <span class="badge text-bg-info text-dark">Low</span>
+                    {% endif %}
+                  </div>
+                  <div class="text-secondary small mt-1">{{ ind.get("description") }}</div>
+                  <div class="text-secondary small">Category: {{ ind.get("category") }}</div>
+                </div>
+                {% if not loop.last %}
+                  <hr class="dt-hr" />
+                {% endif %}
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="text-secondary">No indicators were produced.</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card dt-card mt-4">
+        <div class="card-header">
+          <h5 class="mb-0">Metadata</h5>
+          <div class="text-secondary small">Embedded properties and EXIF (when present)</div>
+        </div>
+        <div class="card-body">
+          {% if meta %}
+            <div class="table-responsive">
+              <table class="table table-dark table-sm dt-kv-table mb-0">
+                <tbody>
+                  {% for k, v in meta.items() %}
+                    {% if k != "exif" %}
+                      <tr>
+                        <td class="text-secondary" style="width: 210px">{{ k }}</td>
+                        <td>{{ v or "—" }}</td>
+                      </tr>
+                    {% endif %}
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+
+            {% if meta.get("exif") %}
+              <hr class="dt-hr" />
+              <div class="fw-semibold mb-2">EXIF</div>
+              <div class="dt-code" id="dt_exif">{{ meta.get("exif") }}</div>
+            {% endif %}
+          {% else %}
+            <div class="text-secondary">No metadata extracted.</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card dt-card mt-4">
+        <div class="card-header">
+          <h5 class="mb-0">Document characteristics</h5>
+        </div>
+        <div class="card-body">
+          {% if char %}
+            <div class="table-responsive">
+              <table class="table table-dark table-sm dt-kv-table mb-0">
+                <tbody>
+                  {% for k, v in char.items() %}
+                    <tr>
+                      <td class="text-secondary" style="width: 210px">{{ k }}</td>
+                      <td>{{ v if v is not none else "—" }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="text-secondary">No characteristics extracted.</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card dt-card mt-4">
+        <div class="card-header">
+          <h5 class="mb-0">Analysis errors</h5>
+        </div>
+        <div class="card-body">
+          {% if case.analysis_errors %}
+            <div class="vstack gap-2">
+              {% for e in case.analysis_errors %}
+                <div class="dt-pre">
+                  <div class="fw-semibold">{{ e.get("stage") }}</div>
+                  <div class="text-secondary small">{{ e.get("message") }}</div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="text-secondary">No analysis errors recorded.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
